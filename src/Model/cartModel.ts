@@ -3,7 +3,7 @@ import { Iproduct } from "./productModel";
 
 const cartStatus = ["active", "completed"];
 
-export interface ICartItem extends Document {
+export interface ICartItem {
   product: Iproduct;
   unitPrice: number;
   quantity: number;
@@ -25,7 +25,7 @@ const cartItemSchema = new Schema<ICartItem>({
 const cartSchema = new Schema<ICart>({
   userId: { type: Schema.Types.ObjectId, ref: "users", required: true },
   items: [cartItemSchema],
-  totalAmount: { type: Number },
+  totalAmount: { type: Number, default: 0 },
   status: { type: String, enum: cartStatus, default: "active" },
 });
 

@@ -1,4 +1,5 @@
 import { cartModel } from "../Model/cartModel";
+import productModel from "../Model/productModel";
 
 interface CreateCartForUser {
   userId: string;
@@ -21,4 +22,38 @@ export const getActiveCartForUser = async ({
     cart = await createCartForUser({ userId });
   }
   return cart;
+};
+
+interface AddItemToCart {
+  productId: any;
+  quantity: number;
+  userId: string;
+}
+
+export const addItemToCart = async ({
+  productId,
+  quantity,
+  userId,
+}: AddItemToCart) => {
+  const cart = await getActiveCartForUser({ userId });
+  const existsInCart = await cart.items.find((p) => p.product === productId);
+  if (existsInCart) {
+    return "item already exists";
+  }
+  const product = await productModel.findById(productId);
+  if (!product) {
+    return "product not found";
+  }
+  if (product.stock <   quantity) {
+    return "low stock for item";
+  }
+
+  cart.items.push({
+    product: productId,
+    unitPrice: product.price,
+    quantity:   quantity,
+  });
+  cart.totalAmount += product.price *   quantity;
+  const updateCart = await cart.save();
+  return updateCart;
 };
