@@ -1,4 +1,4 @@
-import { cartModel } from "../Model/cartModel";
+import { cartModel, ICart, ICartItem } from "../Model/cartModel";
 import productModel from "../Model/productModel";
 
 interface CreateCartForUser {
@@ -22,6 +22,17 @@ export const getActiveCartForUser = async ({
     cart = await createCartForUser({ userId });
   }
   return cart;
+};
+
+interface ClearCart {
+  userId: string;
+}
+
+export const clearCart = async ({ userId }: ClearCart) => {
+  const cart = await getActiveCartForUser({ userId });
+  cart.items = [];
+  cart.totalAmount = 0;
+  return await cart.save();
 };
 
 interface AddItemToCart {
@@ -86,14 +97,45 @@ export const updateItemToCart = async ({
   const otherCartItems = cart.items.filter(
     (p) => p.product.toString() !== productId,
   );
-  let total = otherCartItems.reduce((sum, product) => {
-    sum += product.quantity * product.unitPrice;
-    return sum;
-  }, 0);
+  let total = calculateCartTotalItems({ cartItems: otherCartItems });
+
   existsInCart.quantity = quantity;
 
   total += existsInCart.quantity * existsInCart.unitPrice;
   cart.totalAmount = total;
   const updatedCart = await cart.save();
   return updatedCart;
+};
+
+interface DeleteItemInCart {
+  userId: string;
+  productId: any;
+}
+export const deleteItemInCart = async ({
+  userId,
+  productId,
+}: DeleteItemInCart) => {
+  const cart = await getActiveCartForUser({ userId });
+  const existsInCart = await cart.items.find(
+    (p) => p.product.toString() === productId,
+  );
+  if (!existsInCart) {
+    return " item doesnot exist";
+  }
+  const otherCartItems = cart.items.filter(
+    (p) => p.product.toString() !== productId,
+  );
+  let total = calculateCartTotalItems({ cartItems: otherCartItems });
+  cart.items = otherCartItems;
+  cart.totalAmount = total;
+  const deleteCart = await cart.save();
+  return deleteCart;
+};
+
+const calculateCartTotalItems = ({ cartItems }: { cartItems: ICartItem[] }) => {
+  const total = cartItems.reduce((sum, product) => {
+    sum += product.quantity * product.unitPrice;
+    return sum;
+  }, 0);
+  return total;
 };
