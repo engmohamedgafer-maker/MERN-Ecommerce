@@ -1,6 +1,7 @@
 import express from "express";
 import {
   addItemToCart,
+  checkout,
   clearCart,
   deleteItemInCart,
   getActiveCartForUser,
@@ -39,6 +40,14 @@ router.delete("/items/:productId", validateJWT, async (req: extendreq, res) => {
   const userId = req?.user?._id;
   const { productId } = req.params;
   const response = await deleteItemInCart({ userId, productId });
+  res.send(response);
+});
+
+router.post("/checkout", validateJWT, async (req: extendreq, res) => {
+  const userId = req?.user?._id;
+  const {address} = req.body
+  const response = await checkout({ userId,address });
+  res.send(response);
 });
 
 export default router;

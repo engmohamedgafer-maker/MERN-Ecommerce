@@ -1,4 +1,5 @@
 import { cartModel, ICart, ICartItem } from "../Model/cartModel";
+import { IOrderItem, orderModel } from "../Model/orderModel";
 import productModel from "../Model/productModel";
 
 interface CreateCartForUser {
@@ -138,4 +139,38 @@ const calculateCartTotalItems = ({ cartItems }: { cartItems: ICartItem[] }) => {
     return sum;
   }, 0);
   return total;
+};
+
+interface Checkout {
+  userId: string;
+  address: string;
+}
+
+export const checkout = async ({ userId, address }: Checkout) => {
+  const cart = await getActiveCartForUser({ userId });
+  const orderItems: IOrderItem[] = [];
+  for (const item of cart.items) {
+    const product = await productModel.findById(item.product);
+    if (!product) {
+      return "product not found";
+    }
+
+    const orderItem: IOrderItem = {
+      productImage: product.image,
+      productTitle: product.title,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+    };
+    orderItems.push(orderItem);
+  }
+  const order = await orderModel.create({
+    orderItems,
+    total: cart.totalAmount,
+    address,
+    userId,
+  });
+  await order.save();
+  cart.status = "completed";
+  await cart.save();
+  return order;
 };
