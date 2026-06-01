@@ -51,5 +51,5 @@ export const login = async ({ email, password }: loginParams) => {
 };
 
 const generateJWT = (data: any) => {
-  return jwt.sign(data, "secret key");
+  return jwt.sign(data, process.env.JWT_SECRET || "" );
 };

@@ -18,7 +18,7 @@ const validateJWT = (req: extendreq, res: Response, next: NextFunction) => {
     return;
   }
 
-  jwt.verify(token, "secret key", async (err, payload) => {
+  jwt.verify(token, process.env.JWT_SECRET || "", async (err, payload) => {
     if (err) {
       res.send("invalid token");
       return;

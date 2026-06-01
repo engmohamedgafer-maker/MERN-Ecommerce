@@ -5,11 +5,20 @@ export const getAllProducts = async () => {
 };
 
 export const seedIntialProduct = async () => {
-    const products = [{
-        title:"test product ", image:"image1",price: 10 , stock: 20
-    }]
-    const existingproducts = await productModel.find()
-    if(existingproducts.length === 0){
-        await productModel.insertMany(products)
+  try {
+    const products = [
+      {
+        title: "test product ",
+        image: "image1",
+        price: 10,
+        stock: 20,
+      },
+    ];
+    const existingproducts = await productModel.find();
+    if (existingproducts.length === 0) {
+      await productModel.insertMany(products);
     }
+  } catch (error) {
+    console.error("connot see database", error);
+  }
 };
